@@ -1,5 +1,13 @@
 // App: ขอรายการจาก API แล้วแสดงผล
-//
+// import { useState, useEffect } from "react";
+// import type { Equipment } from "./types";
+import { getItems } from "./api";
+import { EquipmentList } from "./components/EquipmentList";
+import { listAvailable } from "./domain/borrowRules";
+import { useQuery } from "@tanstack/react-query";
+import { AddForm } from "./components/AddForm";
+
+
 // CP1 ดึงด้วย fetch + useEffect
 //   - state 3 ตัว: items, loading (เริ่มที่ true), error (เริ่มที่ "")
 //   - useEffect เรียก getItems() จาก ./api
@@ -14,10 +22,59 @@
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
+// const fetchItems = async () =>{ //fetch() เป็นฟังก์ชันสำหรับส่ง HTTP Request ไปยัง Server
+//   const res = await fetch("/api/items",{
+//     method:'GET'
+//   }); //http://localhost:3001/api/items  
+//   // console.log('res => ',res)
+//   // console.log('res.json => ',res.json)
+
+//   // const items = await res.json();
+
+//   const data: Equipment[] = await res.json();
+//   console.log(data)
+// }
+
 export default function App() {
+  // const [items, setItems] = useState<Equipment[]>([]);
+  // const [loading, setLoading] = useState(true);
+  // const [error, setError] = useState("");
+        // data: items เปลี่ยนชื่อเป็น items
+  const {data: items,isPending,isError,error} = useQuery({queryKey:['items'],queryFn:getItems})
+
+  // useEffect(() => {
+  //   let ignore = false;
+  //   async function load() {
+  //     try {
+  //       const data = await getItems();
+  //       if (!ignore) setItems(data);
+  //     } catch (err) {
+  //       if (!ignore && err instanceof Error) setError(err.message);
+  //     } finally {
+  //       if (!ignore) setLoading(false);
+  //     }
+  //   }
+  //   load();
+  //   // fetchItems()
+
+  //   return () => { ignore = true; };
+  //   }, []);
+
+  
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+
+      <AddForm />
+
+      {isPending && <p>กำลังโหลด...</p>}
+      {isError && <p role="alert">{error.message}</p>}
+
+      <p>มีอุปกรณ์ {items && items.length} รายการ : ว่าง {items && listAvailable(items).length} รายการ</p>
+
+      {/* {JSON.stringify(items)} */}
+      {items && <EquipmentList items={items}/>}
     </main>
   );
 }

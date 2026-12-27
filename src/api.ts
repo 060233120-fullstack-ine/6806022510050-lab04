@@ -1,6 +1,7 @@
 // ทุกฟังก์ชันที่คุยกับ API อยู่ไฟล์นี้ที่เดียว component ไม่เรียก fetch เอง
+
 // อย่าลืม export หน้าฟังก์ชัน
-//
+import type { Equipment } from "./types";
 // CP1
 //   - getItems(): Promise<Equipment[]>   GET /api/items
 //     ตรวจ res.ok ถ้าไม่ใช่ให้ throw new Error(`โหลดไม่สำเร็จ (${res.status})`)
@@ -11,5 +12,65 @@
 //   - returnRequest(id)             POST   /api/items/:id/return
 //   - removeRequest(id)             DELETE /api/items/:id
 //   ทำสำเร็จแล้ว server ตอบ 204 ไม่มีเนื้อหา (ยกเว้นเพิ่ม) จึงไม่ต้อง res.json()
+export async function getItems(): Promise<Equipment[]> {
+    const res = await fetch("/api/items");
+    if (!res.ok) throw new Error(`โหลดไม่สําเร็จ (${res.status})`); 
+    // เครื่องหมาย ! หมายถึง NOT หรือกลับค่าความจริง
 
-export {};
+return await res.json();
+// เป็นการอ่าน Body ของ Response และแปลงข้อมูล JSON ให้เป็น JavaScript Object หรือ Array
+}
+
+export async function addRequest(name: string): Promise<Equipment> {
+  const res = await fetch("/api/items", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ name }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+
+  return await res.json();
+}
+
+export async function borrowRequest(id: number, userId: string): Promise<void> {
+  const res = await fetch(`/api/items/${id}/borrow`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ userId }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
+
+export async function returnRequest(id: number): Promise<void> {
+  const res = await fetch(`/api/items/${id}/return`, {
+    method: "POST",
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
+
+export async function removeRequest(id: number): Promise<void> {
+  const res = await fetch(`/api/items/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
